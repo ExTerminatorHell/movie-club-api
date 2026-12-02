@@ -15,3 +15,4 @@
 docker run -d -p 8000:8000 ghcr.io/exterminatorhell/movie-club-api:latest
 ```
 После запуска API доступно по адресу `http://localhost:8000`, а встроенная документация — на `http://localhost:8000/docs`.
+������������ API �������� �� GitHub Pages.
