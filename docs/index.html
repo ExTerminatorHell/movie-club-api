@@ -4,21 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Movie Club API — Swagger UI</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://cloudflare.com" />
   <style>
-    body { margin: 0; background: #fafafa; }
+    body { margin: 0; background: #fafafa; font-family: sans-serif; }
   </style>
 </head>
 <body>
-  <div id="swagger-ui"></div>
-  <script src="https://unpkg.com"></script>
+  <div id="swagger-ui">Загрузка документации...</div>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
   <script>
     window.onload = () => {
       SwaggerUIBundle({
         url: "./openapi.yaml",
         dom_id: "#swagger-ui",
         deepLinking: true,
-        presets: [SwaggerUIBundle.presets.apis]
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        layout: "BaseLayout"
       });
     };
   </script>
