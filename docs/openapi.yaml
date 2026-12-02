@@ -1,0 +1,169 @@
+openapi: 3.0.3
+info:
+  title: Movie Club Voting API
+  description: REST API для управления списком фильмов и голосования в киноклубе.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Локальный сервер (Docker)
+paths:
+  /health:
+    get:
+      summary: Проверка состояния сервера
+      responses:
+        "200":
+          description: Сервер работает
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /movies:
+    get:
+      summary: Получить список всех фильмов (отсортирован по голосам)
+      responses:
+        "200":
+          description: Список фильмов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MovieResponse"
+    post:
+      summary: Предложить новый фильм для голосования
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovieCreate"
+      responses:
+        "201":
+          description: Фильм добавлен
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieResponse"
+        "409":
+          description: Фильм с таким названием уже существует
+  /movies/{movie_id}/vote:
+    post:
+      summary: Проголосовать за фильм
+      parameters:
+        - name: movie_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoteRequest"
+      responses:
+        "200":
+          description: Голос учтён
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieResponse"
+        "400":
+          description: Участник уже голосовал за этот фильм
+        "404":
+          description: Фильм не найден
+  /movies/winner:
+    get:
+      summary: Определить лидера голосования (или ничью)
+      responses:
+        "200":
+          description: Информация о победителе
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WinnerResponse"
+        "404":
+          description: Список фильмов пуст
+  /movies/{movie_id}:
+    delete:
+      summary: Удалить фильм из списка голосования
+      parameters:
+        - name: movie_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Фильм удалён
+        "404":
+          description: Фильм не найден
+components:
+  schemas:
+    MovieCreate:
+      type: object
+      required: [title, year, genre]
+      properties:
+        title:
+          type: string
+          example: Матрица
+        year:
+          type: integer
+          example: 1999
+        genre:
+          type: string
+          example: Фантастика / Боевик
+        description:
+          type: string
+          nullable: true
+          example: Хакер Нео узнаёт правду о реальности.
+    MovieResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Начало (Inception)
+        year:
+          type: integer
+          example: 2010
+        genre:
+          type: string
+          example: Фантастика / Триллер
+        description:
+          type: string
+          nullable: true
+        votes:
+          type: integer
+          example: 2
+        voters:
+          type: array
+          items:
+            type: string
+          example: ["Алексей", "Мария"]
+    VoteRequest:
+      type: object
+      required: [voter_name]
+      properties:
+        voter_name:
+          type: string
+          example: Иван
+    WinnerResponse:
+      type: object
+      properties:
+        winners:
+          type: array
+          items:
+            $ref: "#/components/schemas/MovieResponse"
+        max_votes:
+          type: integer
+          example: 2
+        is_tie:
+          type: boolean
+          example: false
